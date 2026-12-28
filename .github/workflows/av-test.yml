@@ -31,11 +31,11 @@ jobs:
           /tmp/voice/bin/python -m piper.download_voices es_MX-claude-high
           echo 'La caries puede avanzar desde el esmalte hacia la dentina y alcanzar la pulpa dental.' | /tmp/voice/bin/python -m piper -m /tmp/es_MX-claude-high.onnx -f "$GITHUB_WORKSPACE/output/claude.wav"
           ffprobe -v error -show_format "$GITHUB_WORKSPACE/output/claude.wav"
-      - name: Download and inspect CC0 candidate
+      - name: Download and inspect Grab3D CC0 candidate
         if: always()
         run: |
           mkdir -p output
-          curl -fL --max-time 60 --max-filesize 5000000 'https://www.innerscene.com/api/library/tooth-cross-section-enlarged-5x-molar-in-bone-9b8be664/download' -o /tmp/tooth.glb
+          curl -fL --max-time 60 --max-filesize 40000000 'https://grab3d.com/dl/human-tooth/human-tooth-light.glb' -o /tmp/tooth.glb
           python3 -c "import struct; f=open('/tmp/tooth.glb','rb'); assert f.read(4)==b'glTF'; assert struct.unpack('<I',f.read(4))[0]==2"
           sha256sum /tmp/tooth.glb
           cp /tmp/tooth.glb output/tooth.glb
@@ -47,13 +47,14 @@ jobs:
           bpy.ops.import_scene.gltf(filepath='/tmp/tooth.glb')
           meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
           assert meshes
+          assert sum(len(o.data.polygons) for o in meshes)>100000, 'Unexpected mesh complexity'
           points=[o.matrix_world @ Vector(p) for o in meshes for p in o.bound_box]
           lo=Vector(tuple(min(p[i] for p in points) for i in range(3)))
           hi=Vector(tuple(max(p[i] for p in points) for i in range(3)))
           center=(lo+hi)/2
           size=max(hi-lo)
           assert size>0
-          report={'source':'https://www.innerscene.com/tools/library/3d-parts/tooth-cross-section-enlarged-5x-molar-in-bone-9b8be664','declared_license':'CC0','clinical_validation':False,'meshes':[{'name':o.name,'vertices':len(o.data.vertices),'materials':[m.name for m in o.data.materials if m]} for o in meshes]}
+          report={'source':'https://grab3d.com/models/anatomy/human-tooth/','declared_license':'CC0','clinical_validation':False,'meshes':[{'name':o.name,'vertices':len(o.data.vertices),'materials':[m.name for m in o.data.materials if m]} for o in meshes]}
           with open('output/anatomy-report.json','w') as f: json.dump(report,f,indent=2)
           s=bpy.context.scene
           s.render.engine='CYCLES'
