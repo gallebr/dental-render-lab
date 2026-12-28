@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "title": "Caries dental",
+  "title": "Sangrado de encías",
   "brand": "CDG / CIENCIA EN MOVIMIENTO",
   "fps": 30,
   "scene_seconds": 5,
@@ -13,70 +13,73 @@
   },
   "scenes": [
     {
-      "visual": "tooth",
-      "headline": "UNA CARIES",
-      "accent": "puede empezar sin dolor",
+      "visual": "text",
+      "focus": "¿SANGRADO?",
+      "headline": "TUS ENCÍAS",
+      "accent": "te están avisando",
       "caption": [
-        "Una caries puede comenzar",
-        "sin que sientas dolor."
+        "¿Te sangran las encías",
+        "cuando te cepillas?"
       ],
-      "label": "INICIO",
-      "narration": "Una caries puede comenzar sin que sientas dolor."
+      "label": "SEÑAL DE ALERTA",
+      "narration": "¿Te sangran las encías cuando te cepillas?"
     },
     {
       "visual": "microbes",
-      "headline": "BACTERIAS",
-      "accent": "y ácidos",
+      "headline": "PLACA BACTERIANA",
+      "accent": "una causa frecuente",
       "caption": [
-        "Las bacterias producen ácidos",
-        "que debilitan el esmalte."
+        "La placa puede provocar",
+        "inflamación de las encías."
       ],
-      "label": "DESMINERALIZACIÓN",
-      "narration": "Las bacterias producen ácidos que debilitan el esmalte."
+      "label": "PLACA",
+      "narration": "La placa puede provocar inflamación de las encías."
     },
     {
-      "visual": "section",
-      "headline": "LA LESIÓN",
-      "accent": "avanza",
+      "visual": "text",
+      "focus": "GINGIVITIS",
+      "headline": "INFLAMACIÓN",
+      "accent": "no la ignores",
       "caption": [
-        "Si la lesión avanza,",
-        "puede llegar a la dentina."
+        "El sangrado puede ser",
+        "una señal de gingivitis."
       ],
-      "label": "DENTINA",
-      "narration": "Si la lesión avanza, puede llegar a la dentina."
-    },
-    {
-      "visual": "pulp",
-      "headline": "MÁS PROFUNDO",
-      "accent": "hacia la pulpa",
-      "caption": [
-        "Cuando alcanza la pulpa,",
-        "puede causar dolor e inflamación."
-      ],
-      "label": "PULPA",
-      "narration": "Cuando alcanza la pulpa, puede causar dolor e inflamación."
+      "label": "GINGIVITIS",
+      "narration": "El sangrado puede ser una señal de gingivitis."
     },
     {
       "visual": "brush",
-      "headline": "PROTEGE",
-      "accent": "tus dientes",
+      "headline": "CEPILLADO",
+      "accent": "suave y constante",
       "caption": [
-        "Usa pasta con flúor y reduce",
-        "la frecuencia de consumo de azúcar."
+        "Usa un cepillo suave",
+        "y limpia entre los dientes."
       ],
-      "label": "PREVENCIÓN",
-      "narration": "Usa pasta con flúor y reduce la frecuencia de consumo de azúcar."
+      "label": "HIGIENE",
+      "narration": "Usa un cepillo suave y limpia entre los dientes."
+    },
+    {
+      "visual": "text",
+      "focus": "REVISIÓN",
+      "headline": "SI PERSISTE",
+      "accent": "consulta a tu dentista",
+      "caption": [
+        "Si el sangrado persiste,",
+        "necesitas una valoración."
+      ],
+      "label": "VALORACIÓN",
+      "narration": "Si el sangrado persiste, necesitas una valoración."
     },
     {
       "visual": "check",
-      "headline": "DETECTAR",
-      "accent": "a tiempo",
+      "headline": "CUIDA",
+      "accent": "tus encías",
       "caption": [
-        "Una revisión a tiempo puede evitar",
-        "tratamientos más complejos."
+        "La atención temprana",
+        "ayuda a proteger tu salud oral."
       ],
-      "label": "REVISIÓN",
-      "narration": "Una revisión a tiempo puede evitar tratamientos más complejos."
+      "label": "PREVENCIÓN",
+      "narration": "La atención temprana ayuda a proteger tu salud oral."
     }
   ]
 }
