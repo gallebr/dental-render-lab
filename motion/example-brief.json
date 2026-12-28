@@ -1,0 +1,89 @@
+{
+  "schema": "cdg.motion.brief.v1",
+  "title": "Sangrado de encías",
+  "duration_seconds": 30,
+  "fps": 30,
+  "scenes": [
+    {
+      "visual": "gingivitis",
+      "focus": "¿SANGRADO?",
+      "headline": "TUS ENCÍAS",
+      "accent": "te están avisando",
+      "caption": [
+        "¿Te sangran las encías",
+        "cuando te cepillas?"
+      ],
+      "label": "SEÑAL DE ALERTA",
+      "narration": "¿Te sangran las encías cuando te cepillas?",
+      "layout": "hero",
+      "transition": "fade"
+    },
+    {
+      "visual": "calculus",
+      "headline": "PLACA BACTERIANA",
+      "accent": "una causa frecuente",
+      "caption": [
+        "La placa puede provocar",
+        "inflamación de las encías."
+      ],
+      "label": "PLACA",
+      "narration": "La placa puede provocar inflamación de las encías.",
+      "layout": "closeup",
+      "transition": "wipe"
+    },
+    {
+      "visual": "gingivitis",
+      "focus": "GINGIVITIS",
+      "headline": "INFLAMACIÓN",
+      "accent": "no la ignores",
+      "caption": [
+        "El sangrado puede ser",
+        "una señal de gingivitis."
+      ],
+      "label": "GINGIVITIS",
+      "narration": "El sangrado puede ser una señal de gingivitis.",
+      "layout": "offset",
+      "transition": "iris"
+    },
+    {
+      "visual": "floss",
+      "headline": "CEPILLADO",
+      "accent": "suave y constante",
+      "caption": [
+        "Usa un cepillo suave",
+        "y limpia entre los dientes."
+      ],
+      "label": "HIGIENE",
+      "narration": "Usa un cepillo suave y limpia entre los dientes.",
+      "layout": "hero",
+      "transition": "fade"
+    },
+    {
+      "visual": "text",
+      "focus": "REVISIÓN",
+      "headline": "SI PERSISTE",
+      "accent": "consulta a tu dentista",
+      "caption": [
+        "Si el sangrado persiste,",
+        "necesitas una valoración."
+      ],
+      "label": "VALORACIÓN",
+      "narration": "Si el sangrado persiste, necesitas una valoración.",
+      "layout": "closeup",
+      "transition": "wipe"
+    },
+    {
+      "visual": "check",
+      "headline": "CUIDA",
+      "accent": "tus encías",
+      "caption": [
+        "La atención temprana",
+        "ayuda a proteger tu salud oral."
+      ],
+      "label": "PREVENCIÓN",
+      "narration": "La atención temprana ayuda a proteger tu salud oral.",
+      "layout": "offset",
+      "transition": "iris"
+    }
+  ]
+}
