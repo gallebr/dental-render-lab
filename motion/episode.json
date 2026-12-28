@@ -13,7 +13,7 @@
   },
   "scenes": [
     {
-      "visual": "text",
+      "visual": "gingivitis",
       "focus": "¿SANGRADO?",
       "headline": "TUS ENCÍAS",
       "accent": "te están avisando",
@@ -22,10 +22,12 @@
         "cuando te cepillas?"
       ],
       "label": "SEÑAL DE ALERTA",
-      "narration": "¿Te sangran las encías cuando te cepillas?"
+      "narration": "¿Te sangran las encías cuando te cepillas?",
+      "layout": "hero",
+      "transition": "fade"
     },
     {
-      "visual": "microbes",
+      "visual": "calculus",
       "headline": "PLACA BACTERIANA",
       "accent": "una causa frecuente",
       "caption": [
@@ -33,10 +35,12 @@
         "inflamación de las encías."
       ],
       "label": "PLACA",
-      "narration": "La placa puede provocar inflamación de las encías."
+      "narration": "La placa puede provocar inflamación de las encías.",
+      "layout": "closeup",
+      "transition": "wipe"
     },
     {
-      "visual": "text",
+      "visual": "gingivitis",
       "focus": "GINGIVITIS",
       "headline": "INFLAMACIÓN",
       "accent": "no la ignores",
@@ -45,10 +49,12 @@
         "una señal de gingivitis."
       ],
       "label": "GINGIVITIS",
-      "narration": "El sangrado puede ser una señal de gingivitis."
+      "narration": "El sangrado puede ser una señal de gingivitis.",
+      "layout": "offset",
+      "transition": "iris"
     },
     {
-      "visual": "brush",
+      "visual": "floss",
       "headline": "CEPILLADO",
       "accent": "suave y constante",
       "caption": [
@@ -56,7 +62,9 @@
         "y limpia entre los dientes."
       ],
       "label": "HIGIENE",
-      "narration": "Usa un cepillo suave y limpia entre los dientes."
+      "narration": "Usa un cepillo suave y limpia entre los dientes.",
+      "layout": "hero",
+      "transition": "fade"
     },
     {
       "visual": "text",
@@ -68,7 +76,9 @@
         "necesitas una valoración."
       ],
       "label": "VALORACIÓN",
-      "narration": "Si el sangrado persiste, necesitas una valoración."
+      "narration": "Si el sangrado persiste, necesitas una valoración.",
+      "layout": "closeup",
+      "transition": "wipe"
     },
     {
       "visual": "check",
@@ -79,7 +89,9 @@
         "ayuda a proteger tu salud oral."
       ],
       "label": "PREVENCIÓN",
-      "narration": "La atención temprana ayuda a proteger tu salud oral."
+      "narration": "La atención temprana ayuda a proteger tu salud oral.",
+      "layout": "offset",
+      "transition": "iris"
     }
   ]
 }
