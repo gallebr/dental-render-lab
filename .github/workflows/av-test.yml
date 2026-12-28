@@ -40,7 +40,9 @@ jobs:
           size=max(hi-lo)
           s=bpy.context.scene
           s.render.engine='CYCLES'
-          s.cycles.samples=16
+          s.cycles.samples=32
+          s.cycles.device='CPU'
+          s.cycles.use_denoising=False
           s.world.color=(.3,.3,.3)
           s.render.resolution_x=720
           s.render.resolution_y=720
