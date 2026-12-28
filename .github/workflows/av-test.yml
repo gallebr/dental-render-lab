@@ -40,6 +40,26 @@ jobs:
               assert png.startswith(b'\x89PNG')
           print('All sixteen vector templates rendered a test frame.')
           PY
+      - name: Test offline production brief adapter
+        run: |
+          /tmp/motion/bin/python motion/brief_adapter.py motion/example-brief.json /tmp/compiled.json
+          /tmp/motion/bin/python - <<'PY'
+          import json,sys
+          sys.path.insert(0,'motion')
+          from brief_adapter import compile_brief
+          a=json.load(open('motion/episode.json'))
+          b=json.load(open('/tmp/compiled.json'))
+          assert a==b, 'Brief compilation differs from original manifest'
+          bad=json.load(open('motion/example-brief.json'))
+          bad['duration_seconds']=31
+          try:
+              compile_brief(bad)
+          except ValueError:
+              pass
+          else:
+              raise AssertionError('Invalid duration accepted')
+          print('Adapter round trip and invalid duration checks passed')
+          PY
       - name: Generate narration from episode manifest
         run: |
           /tmp/motion/bin/python motion/voice.py motion/episode.json output
