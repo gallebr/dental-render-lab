@@ -9,7 +9,7 @@ jobs:
     steps:
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender ffmpeg libegl1 libgl1-mesa-dri libegl-mesa0
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1-mesa-dri libegl-mesa0 python3-numpy
           python3 -m venv /tmp/voice
           /tmp/voice/bin/pip install piper-tts==1.9.2
       - run: |
@@ -38,6 +38,7 @@ jobs:
           curl -fL --max-time 60 --max-filesize 5000000 'https://www.innerscene.com/api/library/tooth-cross-section-enlarged-5x-molar-in-bone-9b8be664/download' -o /tmp/tooth.glb
           python3 -c "import struct; f=open('/tmp/tooth.glb','rb'); assert f.read(4)==b'glTF'; assert struct.unpack('<I',f.read(4))[0]==2"
           sha256sum /tmp/tooth.glb
+          cp /tmp/tooth.glb output/tooth.glb
           cat >/tmp/anatomy.py <<'PY'
           import bpy, json, os
           from mathutils import Vector
