@@ -18,7 +18,7 @@ jobs:
           path: recovered
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender ffmpeg
+          sudo apt-get install -y blender ffmpeg python3-numpy libegl1 libgl1-mesa-dri libegl-mesa0
           python3 -m venv /tmp/voice
           /tmp/voice/bin/pip install piper-tts==1.9.2
           mkdir -p output
@@ -67,9 +67,9 @@ jobs:
       - run: |
           for i in 0 1 2; do
             case $i in
-              0) title='1. Esmalte: desmineralización';;
-              1) title='2. Dentina: avance de la lesión';;
-              2) title='3. Pulpa: riesgo de inflamación';;
+              0) title='1. Esmalte - desmineralización';;
+              1) title='2. Dentina - avance de la lesión';;
+              2) title='3. Pulpa - riesgo de inflamación';;
             esac
             ffmpeg -y -loop 1 -i output/view$i.png -vf "scale=720:720,pad=720:1280:0:240:color=0x101c30,drawtext=text='Caries dental':fontsize=44:fontcolor=white:x=(w-tw)/2:y=100,drawtext=text='$title':fontsize=28:fontcolor=white:x=(w-tw)/2:y=1040,drawtext=text='Modelo ilustrativo - no validado':fontsize=24:fontcolor=white:x=(w-tw)/2:y=1170" -t 10 -r 30 -c:v libx264 -pix_fmt yuv420p output/part$i.mp4
           done
