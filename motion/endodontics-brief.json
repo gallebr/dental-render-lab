@@ -1,0 +1,87 @@
+{
+  "schema": "cdg.motion.brief.v1",
+  "title": "¿Cómo funciona una endodoncia?",
+  "duration_seconds": 30,
+  "fps": 30,
+  "scenes": [
+    {
+      "visual": "pulp",
+      "headline": "ENDODONCIA",
+      "accent": "conserva tu diente",
+      "caption": [
+        "La pulpa puede inflamarse",
+        "o infectarse."
+      ],
+      "label": "PULPA",
+      "narration": "La pulpa del diente puede inflamarse o infectarse.",
+      "layout": "hero",
+      "transition": "fade"
+    },
+    {
+      "visual": "section",
+      "headline": "ACCESO",
+      "accent": "al interior del diente",
+      "caption": [
+        "Con anestesia se accede",
+        "a los conductos."
+      ],
+      "label": "ACCESO",
+      "narration": "Con anestesia se accede a los conductos del diente.",
+      "layout": "closeup",
+      "transition": "wipe"
+    },
+    {
+      "visual": "root_canal",
+      "headline": "LIMPIEZA",
+      "accent": "de los conductos",
+      "caption": [
+        "Se retira la pulpa afectada",
+        "y se desinfectan los conductos."
+      ],
+      "label": "DESINFECCIÓN",
+      "narration": "Se retira la pulpa afectada y se desinfectan los conductos.",
+      "layout": "offset",
+      "transition": "iris"
+    },
+    {
+      "visual": "text",
+      "headline": "SELLADO",
+      "accent": "del sistema de conductos",
+      "caption": [
+        "Los conductos se rellenan",
+        "con material biocompatible."
+      ],
+      "label": "OBTURACIÓN",
+      "narration": "Los conductos se rellenan con material biocompatible.",
+      "layout": "hero",
+      "transition": "fade",
+      "focus": "SELLADO"
+    },
+    {
+      "visual": "restoration",
+      "headline": "RESTAURACIÓN",
+      "accent": "protege el diente",
+      "caption": [
+        "Se restaura el diente",
+        "según sus necesidades."
+      ],
+      "label": "REHABILITACIÓN",
+      "narration": "Se restaura el diente según sus necesidades.",
+      "layout": "closeup",
+      "transition": "wipe"
+    },
+    {
+      "visual": "check",
+      "headline": "CONSERVAR",
+      "accent": "tu diente natural",
+      "caption": [
+        "El objetivo es conservarlo",
+        "cuando sea posible."
+      ],
+      "label": "SALUD ORAL",
+      "narration": "El objetivo es conservar tu diente cuando sea posible.",
+      "layout": "offset",
+      "transition": "iris"
+    }
+  ]
+}
