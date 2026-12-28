@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "title": "Caries dental",
+  "brand": "CDG / CIENCIA EN MOVIMIENTO",
+  "fps": 30,
+  "scene_seconds": 5,
+  "theme": {
+    "gold": "#F5CF85",
+    "ivory": "#FFF4DF",
+    "mint": "#8DDAC2",
+    "background": "#0B2224",
+    "light": "#265E4F"
+  },
+  "scenes": [
+    {
+      "visual": "tooth",
+      "headline": "UNA CARIES",
+      "accent": "puede empezar sin dolor",
+      "caption": [
+        "Una caries puede comenzar",
+        "sin que sientas dolor."
+      ],
+      "label": "INICIO",
+      "narration": "Una caries puede comenzar sin que sientas dolor."
+    },
+    {
+      "visual": "microbes",
+      "headline": "BACTERIAS",
+      "accent": "y ácidos",
+      "caption": [
+        "Las bacterias producen ácidos",
+        "que debilitan el esmalte."
+      ],
+      "label": "DESMINERALIZACIÓN",
+      "narration": "Las bacterias producen ácidos que debilitan el esmalte."
+    },
+    {
+      "visual": "section",
+      "headline": "LA LESIÓN",
+      "accent": "avanza",
+      "caption": [
+        "Si la lesión avanza,",
+        "puede llegar a la dentina."
+      ],
+      "label": "DENTINA",
+      "narration": "Si la lesión avanza, puede llegar a la dentina."
+    },
+    {
+      "visual": "pulp",
+      "headline": "MÁS PROFUNDO",
+      "accent": "hacia la pulpa",
+      "caption": [
+        "Cuando alcanza la pulpa,",
+        "puede causar dolor e inflamación."
+      ],
+      "label": "PULPA",
+      "narration": "Cuando alcanza la pulpa, puede causar dolor e inflamación."
+    },
+    {
+      "visual": "brush",
+      "headline": "PROTEGE",
+      "accent": "tus dientes",
+      "caption": [
+        "Usa pasta con flúor y reduce",
+        "la frecuencia de consumo de azúcar."
+      ],
+      "label": "PREVENCIÓN",
+      "narration": "Usa pasta con flúor y reduce la frecuencia de consumo de azúcar."
+    },
+    {
+      "visual": "check",
+      "headline": "DETECTAR",
+      "accent": "a tiempo",
+      "caption": [
+        "Una revisión a tiempo puede evitar",
+        "tratamientos más complejos."
+      ],
+      "label": "REVISIÓN",
+      "narration": "Una revisión a tiempo puede evitar tratamientos más complejos."
+    }
+  ]
+}
