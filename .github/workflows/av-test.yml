@@ -60,12 +60,15 @@ jobs:
               raise AssertionError('Invalid duration accepted')
           print('Adapter round trip and invalid duration checks passed')
           PY
+      - name: Compile new endodontics brief
+        run: |
+          /tmp/motion/bin/python motion/brief_adapter.py motion/endodontics-brief.json output/compiled-episode.json
       - name: Generate narration from episode manifest
         run: |
-          /tmp/motion/bin/python motion/voice.py motion/episode.json output
+          /tmp/motion/bin/python motion/voice.py output/compiled-episode.json output
       - name: Render and validate MP4
         run: |
-          /tmp/motion/bin/python motion/render.py --episode motion/episode.json --voice output/narration.wav --output output/cdg-motion.mp4
+          /tmp/motion/bin/python motion/render.py --episode output/compiled-episode.json --voice output/narration.wav --output output/cdg-motion.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,5 +78,6 @@ jobs:
             output/cdg-motion.json
             output/voice-report.json
             output/scene-*.svg
-            motion/episode.json
+            output/compiled-episode.json
+            motion/endodontics-brief.json
           retention-days: 3
