@@ -1,7 +1,7 @@
 name: CDG Motion Engine experimental
 on:
   push:
-    branches: ['experiment/cdg-motion-engine']
+    branches: ['experiment/cdg-motion-v02']
     paths: ['motion/**', '.github/workflows/av-test.yml']
 permissions:
   contents: read
@@ -32,12 +32,13 @@ jobs:
           from render import load,frame,VISUALS
           import cairosvg
           d=load('motion/episode.json')
+          assert len(VISUALS)==16
           for visual in sorted(VISUALS):
               a=copy.deepcopy(d)
               a['scenes'][0]['visual']=visual
               png=cairosvg.svg2png(bytestring=frame(60,a).encode())
               assert png.startswith(b'\x89PNG')
-          print('All eight vector templates rendered a test frame.')
+          print('All sixteen vector templates rendered a test frame.')
           PY
       - name: Generate narration from episode manifest
         run: |
