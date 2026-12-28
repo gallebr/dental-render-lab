@@ -18,6 +18,42 @@ def text(t,x,y,s,c,italic=False,a=1):
     return f'<text x="{x}" y="{y}" fill="{c}" opacity="{a:.3f}" text-anchor="middle" font-family="DejaVu {"Serif" if italic else "Sans"}" font-weight="{"normal" if italic else "bold"}" font-style="{"italic" if italic else "normal"}" font-size="{min(s, 1000/max(1,len(t)))}">{escape(t)}</text>'
 def rect(x,y,w,h,c,r=0,a=1):return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{c}" opacity="{a}"/>'
 def group(content,transform):return f'<g transform="{transform}">{content}</g>'
+
+NEW_VISUALS={'gingivitis','calculus','implant','braces','floss','root_canal','restoration','bone_loss'}
+VISUALS.update(NEW_VISUALS)
+def dental_art(kind,u,g,iv,m,l):
+    a=ease(u/2); q=math.sin(u*4); art=[]
+    for x in [-155,0,155]:
+        tooth=f'<path d="{TOOTH}" fill="url(#enamel)" stroke="{iv}" stroke-width="2"/>'
+        if kind=='root_canal' and x==0:
+            tooth+=group(f'<path d="{TOOTH}" fill="#e4b16c"/>','scale(.82)')+f'<path d="{PULP}" fill="#c77d70"/>'
+            tooth+=line(0,-170,0,65*a,m,7)
+        if kind=='restoration' and x==0:
+            tooth+=f'<ellipse cx="35" cy="-124" rx="34" ry="19" fill="#694331"/><ellipse cx="35" cy="-124" rx="{34*a}" ry="{19*a}" fill="#b9d7d1"/>'
+        if kind=='implant' and x==0:
+            tooth=rect(-70,-145,140,120,iv,40)+rect(-32,-25,64,180,'#a5b8bf',15)
+            for j in range(9):tooth+=line(-36,0+j*17,36,-10+j*17,'#617e89',5)
+        art.append(group(tooth,f'translate({x} -25) scale(.49)'))
+    gum='#d88b8c' if kind not in ('gingivitis','calculus') else '#d95b62'
+    y=12+ (55*a if kind=='bone_loss' else 0)
+    art.append(f'<path d="M-250 {y} Q-155 {y-40} -78 {y} Q0 {y-40} 78 {y} Q155 {y-40} 250 {y} L250 115 Q0 155 -250 115 Z" fill="{gum}" opacity=".92"/>')
+    if kind=='gingivitis':
+        for x in [-155,0,155]:
+            art.append(circle(x,-1,43+5*q,'#ff8b80',.55,True))
+        art.append(f'<path d="M190 22 Q210 {52+8*q} 190 65 Q170 52 190 22" fill="#b92e42"/>')
+    if kind=='calculus':
+        for x in [-155,0,155]:
+            for j in range(5):art.append(circle(x-32+j*15,-12+5*math.sin(j),9*a,'#c7a35b'))
+    if kind=='braces':
+        art.append(line(-190,-72,190,-72,'#aabac3',5))
+        for x in [-155,0,155]:art.append(rect(x-18,-90,36,36,'#b8c9d0',6)+rect(x-10,-80,20,10,'#536a75',3))
+    if kind=='floss':
+        x=-78+12*q
+        art.append(f'<path d="M-225 -145 Q{x} {-10+20*q} {x} 25 Q{x+15} -10 225 -145" fill="none" stroke="{m}" stroke-width="5"/>')
+    if kind=='bone_loss':
+        art.append(line(-235,15,-235,y+70,g,3)+line(-245,15,-225,15,g)+line(-245,y+70,-225,y+70,g))
+    return ''.join(art)
+
 def load(path):
     d=json.loads(pathlib.Path(path).read_text())
     assert d['schema']==1 and d['fps'] in (24,30)
@@ -50,7 +86,7 @@ def frame(n,d):
     for k in range(24):
         ang=k*PI/12+t*.09
         art.append(line(259*math.cos(ang),259*math.sin(ang),265*math.cos(ang),265*math.sin(ang),m,1,.25))
-    if kind not in ('diagram','text'):
+    if kind not in ('diagram','text') and kind not in NEW_VISUALS:
         cross=kind in ('section','pulp')
         body=f'<path d="{TOOTH}" fill="url(#enamel)" stroke="#fff8db" stroke-width="2"/>'
         if cross:
@@ -60,7 +96,9 @@ def frame(n,d):
         else:body+='<path d="M-105 -75 Q-112 -126 -43 -120" stroke="white" stroke-opacity=".75" stroke-width="8" stroke-linecap="round" fill="none"/>'
         scale=(.84+.16*spring(u/.85))*(1+.025*math.sin(t*2))*1.15
         art.append(group(body,f'translate(0 {8*math.sin(t*1.8):.2f}) rotate({-5*math.sin(PI*clamp(u/.35))+3*math.sin(t*1.7):.2f}) scale({scale:.4f})'))
-    if kind=='microbes':
+    if kind in NEW_VISUALS:
+        art.append(dental_art(kind,u,g,iv,m,l))
+    elif kind=='microbes':
         for j in range(7):
             a=j*2*PI/7+t*.25;r=218-35*ease((u-.4)/2)+8*math.sin(t*3+j);z=16+3*math.sin(t+j)
             micro=circle(0,0,z,'#82b89a')+circle(-z*.2,-z*.2,z*.32,'#cbe7a9')
@@ -94,7 +132,18 @@ def frame(n,d):
         art.append(text(s.get('focus',s['label']),0,20,62,g,True,a))
     else:
         a=-PI/2+2*PI*ease(u/3.3);art.append(circle(224*math.cos(a),224*math.sin(a),5,g))
-    out.append(group(''.join(art),'translate(360 600)'))
+    layout=s.get('layout','hero')
+    assert layout in ('hero','closeup','offset')
+    cx,cy,zoom={'hero':(360,600,1),'closeup':(360,620,1.18),'offset':(320,575,.88)}[layout]
+    zoom*=1+.045*ease(v)
+    out.append(group(''.join(art),f'translate({cx} {cy}) scale({zoom:.4f})'))
+    transition=s.get('transition','fade')
+    assert transition in ('fade','wipe','iris')
+    k=1-ease(u/.38)
+    if i>0 and k>0:
+        if transition=='wipe':out.append(rect(0,320,720*k,550,b,0,.95))
+        elif transition=='iris':out.append(f'<path d="M0 320 H720 V870 H0 Z M360 {595-330*(1-k)} A{max(1,330*(1-k))} {max(1,330*(1-k))} 0 1 0 360 {595+330*(1-k)} A{max(1,330*(1-k))} {max(1,330*(1-k))} 0 1 0 360 {595-330*(1-k)}" fill="{b}" fill-rule="evenodd"/>')
+        else:out.append(rect(0,320,720,550,b,0,k))
     out+=[text(f'{i+1:02d} / {s["label"]}',360,917,19,g),line(115,945,605,945,m,1,.25)]
     pts=[(115+j*4.9,945-19*math.sin(j/100*PI)*math.sin(j/100*3*PI)) for j in range(101)]
     out.append(f'<polyline points="{" ".join(f"{x:.2f},{y:.2f}" for x,y in pts)}" fill="none" stroke="{g}" stroke-width="2" opacity=".65"/>')
