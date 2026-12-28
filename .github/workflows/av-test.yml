@@ -1,0 +1,31 @@
+name: AV smoke
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender ffmpeg
+          python3 -m venv /tmp/voice
+          /tmp/voice/bin/pip install piper-tts
+      - run: |
+          mkdir -p output
+          cd /tmp
+          /tmp/voice/bin/python -m piper.download_voices es_MX-ald-medium
+          echo 'La caries puede avanzar desde el esmalte hacia la dentina y alcanzar la pulpa dental.' | /tmp/voice/bin/python -m piper -m /tmp/es_MX-ald-medium.onnx -f "$GITHUB_WORKSPACE/output/mexico.wav"
+          ffprobe -v error -show_format "$GITHUB_WORKSPACE/output/mexico.wav"
+      - if: always()
+        run: |
+          mkdir -p output
+          blender -b -t 2 --python-expr "import bpy; s=bpy.context.scene; s.render.engine='BLENDER_WORKBENCH'; s.render.resolution_x=512; s.render.resolution_y=512; s.render.resolution_percentage=100; s.render.filepath='//output/engine-test.png'; bpy.ops.render.render(write_still=True)"
+          test -s output/engine-test.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: av-test
+          path: output/
+          retention-days: 1
