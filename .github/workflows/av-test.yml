@@ -1,252 +1,58 @@
-name: Caries pilot 04 story
+name: CDG Motion Engine experimental
 on:
   push:
-    branches: ['experiment/caries-pilot-04']
+    branches: ['experiment/cdg-motion-engine']
+    paths: ['motion/**', '.github/workflows/av-test.yml']
 permissions:
   contents: read
-  actions: read
 jobs:
   render:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - name: Install free local engines
+      - uses: actions/checkout@v4
+      - name: Install local open-source rendering tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender ffmpeg python3-numpy libegl1 libgl1-mesa-dri libegl-mesa0 espeak-ng fonts-dejavu-core xvfb xauth
+          sudo apt-get install -y ffmpeg libcairo2 espeak-ng fonts-dejavu-core python3-venv
+          python3 -m venv /tmp/motion
+          /tmp/motion/bin/pip install cairosvg==2.7.1 numpy
           python3 -m venv /tmp/voice
           /tmp/voice/bin/pip install piper-tts==1.9.2
-          mkdir -p output frames
-          cd /tmp
-          /tmp/voice/bin/python -m piper.download_voices es_MX-claude-high
-          /tmp/voice/bin/python -m piper.download_voices es_MX-ald-medium
-      - name: Voice comparison and timed narration
+          timeout 180 /tmp/motion/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu || true
+          timeout 180 /tmp/motion/bin/pip install kokoro==0.9.4 soundfile || true
+          mkdir -p output
+      - name: Validate episode and smoke-test vector templates
         run: |
-          cat >/tmp/voice.py <<'PY'
-          import subprocess as sp, pathlib, json, os
-          lines=['¿Sabías que una caries puede empezar sin dolor?','Las bacterias de la placa transforman azúcares en ácidos.','Con el tiempo, el esmalte pierde minerales y puede dañarse.','Sin tratamiento, la lesión puede avanzar hacia la pulpa.','Cepíllate con pasta fluorada y reduce la frecuencia de azúcar.','Una revisión dental puede detectar lesiones a tiempo.']
-          out=pathlib.Path('output').resolve()
-          def piper(text,voice,path):
-              sp.run(['/tmp/voice/bin/python','-m','piper','-m','/tmp/'+voice+'.onnx','-f',str(path)],input=text,text=True,check=True)
-          for v in ['es_MX-claude-high','es_MX-ald-medium']:
-              piper(lines[0],v,out/(v+'.wav'))
-          engine='Piper es_MX-claude-high'
-          try:
-              sp.run(['python3','-m','venv','/tmp/kokoro'],check=True,timeout=30)
-              sp.run(['/tmp/kokoro/bin/pip','install','torch','--index-url','https://download.pytorch.org/whl/cpu'],check=True,timeout=180)
-              sp.run(['/tmp/kokoro/bin/pip','install','kokoro==0.9.4','soundfile'],check=True,timeout=180)
-              code="from kokoro import KPipeline; import soundfile as sf, numpy as np, sys; p=KPipeline(lang_code='e'); a=[x.audio.numpy() if hasattr(x.audio,'numpy') else x.audio for x in p(sys.argv[1],voice='em_alex')]; sf.write(sys.argv[2],np.concatenate(a),24000)"
-              for i,line in enumerate(lines):
-                  sp.run(['/tmp/kokoro/bin/python','-c',code,line,str(out/f'raw{i}.wav')],check=True,timeout=90)
-              engine='Kokoro em_alex (Spanish, accent not verified)'
-          except Exception as e:
-              print('Kokoro fallback:',e)
-              for i,line in enumerate(lines): piper(line,'es_MX-claude-high',out/f'raw{i}.wav')
-          def stamp(t): return f'00:00:{t:02d},000'
-          srt=[]
-          for i,line in enumerate(lines):
-              raw=out/f'raw{i}.wav'
-              d=float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(raw)]))
-              rate=max(.5,min(2,d/4.5))
-              sp.run(['ffmpeg','-v','error','-y','-i',str(raw),'-af',f'atempo={rate},loudnorm=I=-16:TP=-1.5:LRA=7,apad','-t','5','-ar','48000','-ac','1',str(out/f'voice{i}.wav')],check=True)
-              srt.append(f'{i+1}\n{stamp(i*5)} --> {stamp(i*5+5)}\n{line}\n')
-          (out/'captions.srt').write_text('\n'.join(srt))
-          (out/'audio-list.txt').write_text(''.join(f"file 'voice{i}.wav'\n" for i in range(6)))
-          (out/'voice-report.json').write_text(json.dumps({'selected':engine,'piper':'two Mexican voices synthesized','kokoro':'attempted CPU synthesis; fallback on failure','chatterbox':'not executed: heavier multilingual model, CPU runtime and memory not established','subjective_quality':'not yet reviewed'},indent=2))
+          /tmp/motion/bin/python -m py_compile motion/render.py motion/voice.py
+          /tmp/motion/bin/python - <<'PY'
+          import sys,copy
+          sys.path.insert(0,'motion')
+          from render import load,frame,VISUALS
+          import cairosvg
+          d=load('motion/episode.json')
+          for visual in sorted(VISUALS):
+              a=copy.deepcopy(d)
+              a['scenes'][0]['visual']=visual
+              png=cairosvg.svg2png(bytestring=frame(60,a).encode())
+              assert png.startswith(b'\x89PNG')
+          print('All eight vector templates rendered a test frame.')
           PY
-          python3 /tmp/voice.py
-          ffmpeg -v error -y -f concat -safe 0 -i output/audio-list.txt -c:a pcm_s16le output/narration.wav
-      - name: Render six original animated scenes
+      - name: Generate narration from episode manifest
         run: |
-          cat >/tmp/story.py <<'PY'
-          import bpy, math, os, random
-          from mathutils import Vector
-          random.seed(42)
-          S=bpy.context.scene
-          def mat(n,c):
-              m=bpy.data.materials.get(n) or bpy.data.materials.new(n)
-              m.diffuse_color=(*c,1)
-              return m
-          ivory=mat('Ivory',(.97,.91,.74)); white=mat('White',(.95,.97,1)); blue=mat('Teal',(.03,.65,.68)); navy=mat('Navy',(.035,.07,.18)); skin=mat('Skin',(.75,.42,.25)); hair=mat('Hair',(.09,.045,.035)); pink=mat('Gum',(.85,.24,.34)); acid=mat('Acid',(.57,.91,.10)); violet=mat('Microbes',(.37,.12,.69)); brown=mat('Lesion',(.19,.075,.035)); amber=mat('Dentin',(.94,.64,.22)); red=mat('Pulp',(.92,.16,.22)); green=mat('Mint',(.1,.8,.43))
-          def put(o,ma):
-              o.data.materials.append(ma); return o
-          def ball(p,sc,ma):
-              bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,location=p)
-              o=bpy.context.object; o.scale=sc; return put(o,ma)
-          def box(p,sc,ma,bev=.07):
-              bpy.ops.mesh.primitive_cube_add(size=2,location=p)
-              o=bpy.context.object; o.scale=sc; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-              if bev:
-                  m=o.modifiers.new('Soft edge','BEVEL'); m.width=bev; m.segments=1
-              return put(o,ma)
-          def rod(a,b,r,ma):
-              a,b=Vector(a),Vector(b); d=b-a
-              bpy.ops.mesh.primitive_cylinder_add(vertices=12,radius=r,depth=d.length,location=(a+b)/2)
-              o=bpy.context.object; o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); return put(o,ma)
-          def group(n,objects):
-              e=bpy.data.objects.new(n,None); S.collection.objects.link(e)
-              for o in objects: o.parent=e
-              return e
-          def tooth(p=(0,0,0),scale=1):
-              objs=[ball((0,0,1.6),(.91,.72,.75),ivory)]
-              for x in [-.39,.39]:
-                  for y in [-.29,.29]: objs.append(ball((x,y,2.01),(.52,.46,.48),ivory))
-              for x in [-.38,.38]:
-                  bpy.ops.mesh.primitive_cone_add(vertices=12,radius1=.09,radius2=.34,depth=1.25,location=(x,0,.75))
-                  objs.append(put(bpy.context.object,ivory))
-              e=group('Molar',objs); e.location=p; e.scale=(scale,)*3; return e
-          def person(p,shirt=blue,doctor=False):
-              objs=[box((0,0,1.45),(.48,.27,.56),shirt),ball((0,0,2.35),(.39,.34,.45),skin),ball((0,.04,2.59),(.4,.34,.27),hair)]
-              for x in [-.15,.15]: objs.append(ball((x,-.31,2.39),(.055,.035,.07),navy))
-              objs.append(box((0,-.325,2.18),(.13,.035,.035),white,.02))
-              for x in [-.23,.23]:
-                  objs.extend([rod((x,0,1.03),(x,0,.3),.15,navy),box((x,-.12,.14),(.20,.31,.12),navy)])
-              objs.append(rod((-.5,0,1.78),(-.69,-.06,1.2),.13,shirt))
-              arm=group('Gesture',[rod((0,0,0),(.15,0,-.45),.13,shirt),ball((.15,0,-.49),(.13,.13,.14),skin)])
-              e=group('Character',objs+[arm]); arm.location=(.5,0,1.78); e.location=p
-              if doctor:
-                  badge=box((.25,-.285,1.55),(.12,.025,.12),white); badge.parent=e
-              return e,arm
-          def bug(p,ma=violet):
-              objs=[ball((0,0,0),(.25,.19,.23),ma)]
-              for j in range(7):
-                  a=j*2*math.pi/7
-                  objs.append(rod((.12*math.cos(a),0,.12*math.sin(a)),(.34*math.cos(a),0,.34*math.sin(a)),.035,ma))
-              for x in [-.075,.075]: objs.append(ball((x,-.17,.03),(.045,.03,.055),white))
-              e=group('Microbe',objs); e.location=p; return e
-          def clear():
-              bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
-          def setup():
-              S.render.engine='BLENDER_WORKBENCH'
-              sh=S.display.shading; sh.light='STUDIO'; sh.color_type='MATERIAL'; sh.show_shadows=True; sh.show_cavity=True; sh.cavity_type='BOTH'; sh.show_specular_highlight=True
-              sh.background_type='WORLD'; S.world.color=(.045,.07,.15)
-              S.render.resolution_x=540; S.render.resolution_y=660; S.render.resolution_percentage=100
-              S.render.image_settings.file_format='PNG'; S.render.film_transparent=False
-              bpy.ops.object.camera_add(); c=bpy.context.object; c.data.type='ORTHO'; S.camera=c
-              return c
-          def aim(cam,tar,angle,dist,zoom):
-              tar=Vector(tar); cam.location=tar+Vector((math.sin(angle)*dist,-math.cos(angle)*dist,dist*.38))
-              cam.rotation_euler=(tar-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.ortho_scale=zoom
-          def floor():
-              box((0,0,-.12),(5,5,.12),navy,0)
-          def key(o,prop,frame):
-              o.keyframe_insert(data_path=prop,frame=frame)
-          def animate(o,prop,fn):
-              for frame in [1,10,20,30,40]:
-                  setattr(o,prop,fn((frame-1)/39)); key(o,prop,frame)
-          for shot in range(6):
-              clear(); cam=setup(); floor()
-              tar=(0,0,1.5); zoom=5.7
-              if shot==0:
-                  h,a=person((-1.25,0,0))
-                  t=tooth((1.1,.15,.1),.95)
-                  cup=box((-.3,-.4,.9),(.2,.2,.35),amber,.05)
-                  rod((-.3,-.4,1.18),(-.25,-.4,1.6),.035,white)
-                  animate(a,'rotation_euler',lambda u:(0,-.8*math.sin(u*math.pi),-.7*math.sin(u*math.pi)))
-                  animate(t,'rotation_euler',lambda u:(0,0,.25*math.sin(u*math.pi)))
-                  for x in [-2.4,2.4]: box((x,1.4,.65),(.25,.25,.65),blue)
-              elif shot==1:
-                  t=tooth((0,0,0),1.25); tar=(0,0,1.7); zoom=5.2
-                  for j in range(8):
-                      a=j*math.pi/4; x=1.65*math.cos(a); y=.8*math.sin(a)-.6; z=2.15+.48*math.sin(a)
-                      m=bug((x,y,z))
-                      animate(m,'location',lambda u,x=x,y=y,z=z:(x*(1-.18*u),y,z+.22*math.sin(2*math.pi*u+x)))
-                      animate(m,'rotation_euler',lambda u:(0,0,u*1.8))
-                  for j in range(8):
-                      a=j*math.pi/4; x=1.22*math.cos(a); z=2.6+.4*math.sin(a)
-                      q=ball((x,-.95,z),(.085,.085,.085),acid)
-                      animate(q,'location',lambda u,x=x,z=z:(x*(1-.35*u),-.95,z-.3*u))
-              elif shot==2:
-                  t=tooth((0,0,0),1.35); tar=(0,0,1.8); zoom=4.9
-                  patch=ball((.31,-.94,2.45),(.02,.025,.02),brown)
-                  animate(patch,'scale',lambda u:(.05+.38*u,.025+.07*u,.04+.30*u))
-                  for j in range(5):
-                      p=ball((.30+.36*math.cos(j*1.25),-1,2.45+.35*math.sin(j*1.25)),(.05,.05,.05),amber)
-                      animate(p,'location',lambda u,j=j:(.30+(.36+.40*u)*math.cos(j*1.25),-1.1,2.45+(.35+.4*u)*math.sin(j*1.25)))
-              elif shot==3:
-                  # Deliberately schematic front-facing tissue layers, not a clinical cross section.
-                  tar=(0,0,1.8); zoom=5.1
-                  tooth((0,.25,0),1.35)
-                  ball((0,-.77,2.1),(.87,.16,1.03),amber)
-                  ball((0,-.94,1.87),(.35,.10,.67),red)
-                  for x in [-.20,.20]: rod((x,-.85,1.66),(x*1.8,-.78,.60),.07,red)
-                  lesion=ball((.28,-1.06,2.87),(.18,.04,.08),brown)
-                  animate(lesion,'scale',lambda u:(.19,.06,.08+.62*u))
-                  animate(lesion,'location',lambda u:(.28-.12*u,-1.06,2.87-.62*u))
-              elif shot==4:
-                  tooth((0,0,0),1.25); tar=(0,0,1.7); zoom=5.5
-                  bits=[box((0,0,0),(1.15,.13,.13),blue),box((-.95,0,0),(.46,.2,.13),white)]
-                  for x in [-1.24,-1.06,-.88,-.70]:
-                      for y in [-.11,.11]: bits.append(box((x,y,-.22),(.05,.05,.17),green,.015))
-                  br=group('Brush',bits)
-                  animate(br,'location',lambda u:(.8+.52*math.sin(4*math.pi*u),-.7,2.95+.09*math.cos(4*math.pi*u)))
-                  animate(br,'rotation_euler',lambda u:(.16,0,-.16+.16*math.sin(2*math.pi*u)))
-                  for j in range(7):
-                      bubble=ball((-1.1+j*.35,-.85,2.55),(.08,.08,.08),white)
-                      animate(bubble,'scale',lambda u,j=j:(.04+.10*abs(math.sin(3*u+j)),)*3)
-              else:
-                  h,a=person((-1.35,0,0),white,True)
-                  t=tooth((1.1,.05,0),.9)
-                  mark=group('Check',[rod((-.33,0,0),(-.06,0,-.27),.075,green),rod((-.06,0,-.27),(.46,0,.35),.075,green)])
-                  mark.location=(1.1,-.7,2.85)
-                  animate(mark,'scale',lambda u:(min(1,.15+3*u),)*3)
-                  animate(a,'rotation_euler',lambda u:(0,-1.2*math.sin(math.pi*u),-.25))
-                  box((0,1.5,.65),(2.5,.25,.65),blue)
-              S.frame_start=1; S.frame_end=40; S.render.fps=8
-              for fr in [1,20,40]:
-                  u=(fr-1)/39
-                  aim(cam,tar,-.17+.34*u if shot!=3 else -.045+.09*u,10,zoom*(1-.07*u))
-                  key(cam,'location',fr); key(cam,'rotation_euler',fr); key(cam.data,'ortho_scale',fr)
-              S.render.filepath=os.path.abspath(f'frames/s{shot}_')
-              bpy.ops.render.render(animation=True)
-          PY
-          xvfb-run -a -s "-screen 0 1280x1024x24" blender -b -t 4 --python-exit-code 1 --python /tmp/story.py
-      - name: Assemble motion graphics and voice
+          /tmp/motion/bin/python motion/voice.py motion/episode.json output
+      - name: Render and validate MP4
         run: |
-          cat >/tmp/captions.py <<'PY'
-          import pathlib
-          p=pathlib.Path('output')
-          heads=['¿CARIES SIN DOLOR?','BACTERIAS + AZÚCAR','ESMALTE EN RIESGO','LA LESIÓN AVANZA','PROTEGE TUS DIENTES','REVÍSATE A TIEMPO']
-          phrases=[['¿Sabías que una caries','puede empezar sin dolor?'],['Las bacterias de la placa','transforman azúcares en ácidos.'],['Con el tiempo, el esmalte','pierde minerales y puede dañarse.'],['Sin tratamiento, la lesión','puede avanzar hacia la pulpa.'],['Cepíllate con pasta fluorada','y reduce la frecuencia de azúcar.'],['Una revisión dental puede','detectar lesiones a tiempo.']]
-          header='''[Script Info]
-          ScriptType: v4.00+
-          PlayResX: 720
-          PlayResY: 1280
-          WrapStyle: 2
-          [V4+ Styles]
-          Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-          Style: Head,DejaVu Sans,48,&H0049F4DE,&H00FFFFFF,&H00101825,&H00000000,-1,0,0,0,100,100,0,0,1,2,1,8,24,24,75,1
-          Style: Caption,DejaVu Sans,35,&H00FFFFFF,&H0049F4DE,&H00101825,&H00000000,-1,0,0,0,100,100,0,0,1,2,1,2,35,35,165,1
-          Style: Footer,DejaVu Sans,20,&H00C9D9E6,&H00FFFFFF,&H00101825,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,20,20,75,1
-          [Events]
-          Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
-          '''
-          def ts(s): return f'0:00:{s:05.2f}'
-          events=[]
-          def ev(a,b,style,text): events.append(f'Dialogue: 0,{ts(a)},{ts(b)},{style},,0,0,0,,{text}')
-          for i,h in enumerate(heads):
-              a=i*5
-              ev(a,a+5,'Head',r'{\fad(120,100)\fscx85\fscy85\t(0,250,\fscx100\fscy100)}'+h)
-              for j,q in enumerate(phrases[i]):
-                  ev(a+j*2.5,a+(j+1)*2.5,'Caption',r'{\fad(80,80)}'+q)
-          ev(0,30,'Footer','ILUSTRACIÓN EDUCATIVA • NO A ESCALA')
-          (p/'captions.ass').write_text(header+'\n'.join(events),encoding='utf8')
-          PY
-          python3 /tmp/captions.py
-          for i in 0 1 2 3 4 5; do
-            ffmpeg -v error -y -framerate 8 -start_number 1 -i "frames/s${i}_%04d.png" -vf "scale=720:880,pad=720:1280:0:150:color=0x101825,fps=24" -t 5 -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p "output/shot$i.mp4"
-          done
-          for i in 0 1 2 3 4 5; do echo "file 'shot$i.mp4'"; done >output/shot-list.txt
-          ffmpeg -v error -y -f concat -safe 0 -i output/shot-list.txt -i output/narration.wav -vf "ass=output/captions.ass" -t 30 -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p -c:a aac -movflags +faststart output/caries-pilot-04.mp4
-          ffprobe -v error -show_format -show_streams output/caries-pilot-04.mp4 > output/verification.txt
-          python3 -c "import subprocess,json; j=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','output/caries-pilot-04.mp4'])); assert abs(float(j['format']['duration'])-30)<.1; assert {s['codec_type'] for s in j['streams']} >= {'video','audio'}"
+          /tmp/motion/bin/python motion/render.py --episode motion/episode.json --voice output/narration.wav --output output/cdg-motion.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: caries-pilot-04
+          name: cdg-motion-engine
           path: |
-            output/caries-pilot-04.mp4
-            output/verification.txt
+            output/cdg-motion.mp4
+            output/cdg-motion.json
             output/voice-report.json
-            output/captions.ass
-          retention-days: 1
+            output/scene-*.svg
+            motion/episode.json
+          retention-days: 3
