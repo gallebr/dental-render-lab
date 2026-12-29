@@ -60,9 +60,9 @@ jobs:
               raise AssertionError('Invalid duration accepted')
           print('Adapter round trip and invalid duration checks passed')
           PY
-      - name: Compile new endodontics brief
+      - name: Compile new molar loss brief
         run: |
-          /tmp/motion/bin/python motion/brief_adapter.py motion/endodontics-brief.json output/compiled-episode.json
+          /tmp/motion/bin/python motion/brief_adapter.py motion/molar-loss-brief.json output/compiled-episode.json
       - name: Generate narration from episode manifest
         run: |
           /tmp/motion/bin/python motion/voice.py output/compiled-episode.json output
@@ -79,5 +79,5 @@ jobs:
             output/voice-report.json
             output/scene-*.svg
             output/compiled-episode.json
-            motion/endodontics-brief.json
+            motion/molar-loss-brief.json
           retention-days: 3
