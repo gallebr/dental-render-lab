@@ -1,0 +1,86 @@
+{
+  "schema": "cdg.motion.brief.v1",
+  "title": "¿Qué pasa cuando pierdes un molar?",
+  "duration_seconds": 30,
+  "fps": 30,
+  "scenes": [
+    {
+      "visual": "tooth",
+      "headline": "UN MOLAR",
+      "accent": "más que un diente",
+      "caption": [
+        "Cada molar ayuda",
+        "a triturar los alimentos."
+      ],
+      "label": "MASTICACIÓN",
+      "narration": "Cada molar ayuda a triturar los alimentos.",
+      "layout": "hero",
+      "transition": "fade"
+    },
+    {
+      "visual": "section",
+      "headline": "UN ESPACIO",
+      "accent": "tras perder un molar",
+      "caption": [
+        "La pérdida deja un espacio",
+        "en la arcada dental."
+      ],
+      "label": "PÉRDIDA DENTAL",
+      "narration": "Al perder un molar queda un espacio en la arcada.",
+      "layout": "closeup",
+      "transition": "wipe"
+    },
+    {
+      "visual": "braces",
+      "headline": "MOVIMIENTO",
+      "accent": "de dientes vecinos",
+      "caption": [
+        "Los dientes cercanos pueden",
+        "inclinarse hacia el espacio."
+      ],
+      "label": "POSICIÓN",
+      "narration": "Los dientes vecinos pueden inclinarse hacia el espacio.",
+      "layout": "offset",
+      "transition": "iris"
+    },
+    {
+      "visual": "bone_loss",
+      "headline": "HUESO",
+      "accent": "cambios con el tiempo",
+      "caption": [
+        "El hueso de esa zona",
+        "puede reducirse."
+      ],
+      "label": "HUESO ALVEOLAR",
+      "narration": "El hueso de esa zona puede reducirse con el tiempo.",
+      "layout": "hero",
+      "transition": "fade"
+    },
+    {
+      "visual": "implant",
+      "headline": "OPCIONES",
+      "accent": "según cada caso",
+      "caption": [
+        "Implantes, puentes y prótesis",
+        "son posibles alternativas."
+      ],
+      "label": "REHABILITACIÓN",
+      "narration": "Implantes, puentes y prótesis son posibles alternativas.",
+      "layout": "closeup",
+      "transition": "wipe"
+    },
+    {
+      "visual": "check",
+      "headline": "VALORACIÓN",
+      "accent": "personalizada",
+      "caption": [
+        "Consulta a tu odontólogo",
+        "para elegir el tratamiento."
+      ],
+      "label": "SALUD ORAL",
+      "narration": "Consulta a tu odontólogo para elegir el tratamiento.",
+      "layout": "offset",
+      "transition": "iris"
+    }
+  ]
+}
